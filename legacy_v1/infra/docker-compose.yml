@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:alpine
+    container_name: reportgg-redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+  mongo:
+    image: mongo:latest
+    container_name: reportgg-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    restart: always
+
+  core-api:
+    build:
+      context: ..
+      dockerfile: services/core-api/Dockerfile
+    container_name: reportgg-core-api
+    ports:
+      - "4000:4000"
+    env_file:
+      - ../.env
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MONGO_URI=mongodb://admin:password@mongo:27017/reportgg?authSource=admin
+      - PORT=4000
+    depends_on:
+      - redis
+      - mongo
+    restart: always
+
+  worker:
+    build:
+      context: ..
+      dockerfile: services/worker/Dockerfile
+    container_name: reportgg-worker
+    env_file:
+      - ../.env
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MONGO_URI=mongodb://admin:password@mongo:27017/reportgg?authSource=admin
+    depends_on:
+      - redis
+      - mongo
+    restart: always

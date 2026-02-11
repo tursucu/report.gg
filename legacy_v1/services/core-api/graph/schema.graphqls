@@ -1,0 +1,142 @@
+type Summoner {
+  puuid: String!
+  gameName: String!
+  tagLine: String!
+  profileIconId: Int
+  summonerLevel: Int
+  region: String!
+  lastUpdated: String
+  status: String
+}
+
+enum SummonerStatus {
+  FOUND
+  PROCESSING
+  NOT_FOUND
+}
+
+type SummonerProfile {
+  status: SummonerStatus!
+  summoner: Summoner
+}
+
+type MatchHistory {
+  matches: [Match!]!
+  # pagination info if needed
+}
+
+type Match {
+  matchId: String!
+  gameMode: String!
+  gameCreation: String!
+  gameDuration: Int!
+  victory: Boolean!
+  champion: ChampionInfo!
+  kda: KDA!
+  cs: Int!
+  visionScore: Int!
+  damage: Int!
+  
+  # New Summary Fields
+  items: [Item!]!
+  spells: [Spell!]!
+  runes: [Rune!]!
+  
+  # Detailed Participants
+  participants: [Participant!]!
+}
+
+type Participant {
+  puuid: String!
+  gameName: String!
+  tagLine: String!
+  champion: ChampionInfo!
+  teamId: Int!
+  win: Boolean!
+  kda: KDA!
+  cs: Int!
+  visionScore: Int!
+  items: [Item!]!
+  spells: [Spell!]!
+  runes: [Rune!]!
+  totalDamageDealtToChampions: Int!
+}
+
+type Item {
+  id: Int!
+  name: String! # Will be empty/ID if static data missing
+  imageUrl: String!
+}
+
+type Spell {
+  id: Int!
+  name: String!
+  imageUrl: String!
+}
+
+type Rune {
+  id: Int!
+  name: String!
+  imageUrl: String!
+}
+
+type ChampionInfo {
+  id: Int!
+  name: String!
+  imageUrl: String! # Constructed URL
+}
+
+type KDA {
+  kills: Int!
+  deaths: Int!
+  assists: Int!
+  ratio: Float!
+}
+
+type Query {
+  getSummoner(region: String!, name: String!, tag: String!): SummonerProfile
+  searchSummoner(region: String!, query: String!): [Summoner!]!
+  getMatchHistory(region: String!, puuid: String!, start: Int = 0, count: Int = 20): MatchHistory!
+}
+
+
+type RGGAnalysis {
+  overallScore: Float!
+  radarChart: RadarData!
+  categories: [AnalysisCategory!]!
+}
+
+type RadarData {
+  combat: Float!
+  vision: Float!
+  farming: Float!
+  objectives: Float!
+  survival: Float!
+}
+
+type AnalysisCategory {
+  name: String!
+  score: Float!
+  grade: String!
+  tips: [String!]
+}
+
+extend type Query {
+  getAnalysis(region: String!, puuid: String!): RGGAnalysis!
+}
+
+type AdminStats {
+  totalSummoners: Int!
+  foundSummoners: Int!
+  notFoundSummoners: Int!
+}
+
+extend type Query {
+  adminStats: AdminStats!
+  recentSearches(limit: Int = 10): [Summoner!]!
+}
+
+type Mutation {
+  refreshSummoner(region: String!, name: String!, tag: String!): Boolean!
+}
+schema { query: Query mutation: Mutation }

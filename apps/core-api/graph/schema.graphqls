@@ -1,0 +1,95 @@
+type RiotAccount {
+  puuid: String!
+  gameName: String!
+  tagLine: String!
+  region: String!
+  profileIconId: Int!
+  summonerLevel: Int!
+}
+
+type User {
+  id: ID!
+  email: String!
+  profilePicture: String
+  riotAccounts: [RiotAccount!]
+  createdAt: String!
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+type Summoner {
+  puuid: String!
+  gameName: String!
+  tagLine: String!
+  region: String!
+  profileIconId: Int!
+  summonerLevel: Int!
+  lastUpdated: String
+
+  score: Float
+  rggScore: RGGScore
+  winRate: Float
+  matches: [Match!]
+  performanceOverview: PerformanceOverview
+}
+
+type RGGScore {
+  score: Float!
+  gpi: GPI!
+}
+
+type GPI {
+  versatility: Float!
+  consistency: Float!
+  aggression: Float!
+  vision: Float!
+  fighting: Float!
+  farming: Float!
+  survivability: Float!
+  objectives: Float!
+}
+
+type PerformanceOverview {
+  score: Float!
+  goldDifferenceAt15: Float!
+  goldShare: Float!
+  damageShare: Float!
+  soloDeaths: Float!
+  soloKills: Float!
+  visionScore: Float!
+  mainRole: String! # Lane with most games
+  totalMatchesAnalyzed: Int!
+
+}
+
+type Match {
+  matchId: String!
+  championName: String!
+  championId: Int!
+  kills: Int!
+  deaths: Int!
+  assists: Int!
+  win: Boolean!
+  gameMode: String!
+  gameCreation: Float! # Timestamp
+}
+
+type Query {
+  me: User!
+  getSummoner(region: String!, gameName: String!, tagLine: String!): Summoner
+  getMatches(region: String!, puuid: String!, start: Int!, count: Int!): [Match!]
+  searchSummoners(query: String!, region: String): [Summoner!]
+}
+
+type Mutation {
+  register(email: String!, password: String!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  loginWithSocial(provider: String!, token: String!): AuthPayload!
+  linkRiotAccount(code: String!): User!
+  
+  # Manual Refresh
+  updateSummoner(region: String!, gameName: String!, tagLine: String!): Summoner!
+}

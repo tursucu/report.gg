@@ -1,0 +1,28 @@
+#!/usr/bin/expect -f
+
+set timeout 600
+set host "49.12.198.104"
+set user "root"
+set password "ReportGG-Admin-2026!"
+set script_path "infra/setup_vps.sh"
+set remote_path "/root/setup_vps.sh"
+
+# 1. Copy the script to the server
+spawn scp -o StrictHostKeyChecking=no $script_path $user@$host:$remote_path
+expect {
+    "password:" {
+        send "$password\r"
+        exp_continue
+    }
+    eof
+}
+
+# 2. Execute the script on the server
+spawn ssh -o StrictHostKeyChecking=no $user@$host "bash $remote_path"
+expect {
+    "password:" {
+        send "$password\r"
+        exp_continue
+    }
+    eof
+}

@@ -1,0 +1,47 @@
+services:
+  core-api:
+    build:
+      context: ../apps/core-api
+      dockerfile: Dockerfile
+    container_name: reportgg-v2-api
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - MONGO_URI=mongodb://mongo:27017
+      - REDIS_ADDR=redis:6379
+      - JWT_SECRET=dev_secret_123
+      - RIOT_CLIENT_ID=${RIOT_CLIENT_ID}
+      - RIOT_CLIENT_SECRET=${RIOT_CLIENT_SECRET}
+      - RIOT_REDIRECT_URI=http://localhost:3000/oauth/callback/riot
+      - RIOT_API_KEY=${RIOT_API_KEY}
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - reportgg-net
+
+  mongo:
+    image: mongo:latest
+    container_name: reportgg-v2-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - reportgg-net
+
+  redis:
+    image: redis:alpine
+    container_name: reportgg-v2-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - reportgg-net
+
+networks:
+  reportgg-net:
+    driver: bridge
+
+volumes:
+  mongo_data:

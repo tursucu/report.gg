@@ -1,0 +1,69 @@
+services:
+  # Frontend Service (Next.js)
+  frontend:
+    image: ghcr.io/tursucu/report.gg/frontend:latest
+    container_name: reportgg-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000/query # Client-side access (needs public URL in prod)
+      - API_URL=http://core-api:4000/query # Server-side access (internal network)
+    networks:
+      - reportgg-net
+    depends_on:
+      - core-api
+
+  # Backend Service (Go)
+  core-api:
+    image: ghcr.io/tursucu/report.gg/core-api:latest
+    container_name: reportgg-api
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - MONGO_URI=mongodb://mongo:27017
+      - REDIS_ADDR=redis:6379
+      - JWT_SECRET=${JWT_SECRET}
+      - RIOT_CLIENT_ID=${RIOT_CLIENT_ID}
+      - RIOT_CLIENT_SECRET=${RIOT_CLIENT_SECRET}
+      - RIOT_REDIRECT_URI=${RIOT_REDIRECT_URI}
+      - RIOT_API_KEY=${RIOT_API_KEY}
+    networks:
+      - reportgg-net
+    depends_on:
+      - mongo
+      - redis
+
+  # Database (MongoDB)
+  mongo:
+    image: mongo:latest
+    container_name: reportgg-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017" # Optional: Remove in prod if not accessing externally
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - reportgg-net
+
+  # Cache (Redis)
+  redis:
+    image: redis:alpine
+    container_name: reportgg-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379" # Optional: Remove in prod
+    volumes:
+      - redis_data:/data
+    networks:
+      - reportgg-net
+
+networks:
+  reportgg-net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  redis_data:
